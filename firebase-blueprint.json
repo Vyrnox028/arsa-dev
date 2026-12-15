@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile document stored in users collection",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "email": { "type": "string", "format": "email" },
+        "bio": { "type": "string", "maxLength": 300 },
+        "avatarUrl": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "isExpert": { "type": "boolean" },
+        "expertSpecialty": { "type": "string" },
+        "expertYearsExp": { "type": "number" },
+        "expertRating": { "type": "number" },
+        "expertReviewCount": { "type": "number" },
+        "followersCount": { "type": "number" },
+        "followingCount": { "type": "number" },
+        "postsCount": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "role": { "type": "string", "enum": ["user", "expert", "admin"] },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "username", "email", "createdAt"]
+    },
+    "Post": {
+      "title": "Artwork Post",
+      "description": "Artwork post created by user",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string" },
+        "tags": { "type": "array" },
+        "imageUrl": { "type": "string" },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "savesCount": { "type": "number" },
+        "isFeedbackRequested": { "type": "boolean" },
+        "feedbackAspects": { "type": "array" },
+        "feedbackQuestion": { "type": "string" },
+        "isExpertReviewed": { "type": "boolean" },
+        "avgExpertRating": { "type": "number" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "authorId", "title", "category", "imageUrl", "createdAt"]
+    },
+    "ArtBook": {
+      "title": "Art Book",
+      "description": "Collection of artwork pages in a digital book format",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "coverUrl": { "type": "string" },
+        "category": { "type": "string" },
+        "tags": { "type": "array" },
+        "pagesCount": { "type": "number" },
+        "likesCount": { "type": "number" },
+        "savesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "authorId", "title", "coverUrl", "createdAt"]
+    },
+    "BookPage": {
+      "title": "Book Page",
+      "description": "Individual artwork page in an Art Book",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "bookId": { "type": "string" },
+        "pageIndex": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "caption": { "type": "string", "maxLength": 300 },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "bookId", "pageIndex", "imageUrl"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Comment on artwork or book",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "targetId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["post", "book"] },
+        "authorId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorAvatar": { "type": "string" },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "likesCount": { "type": "number" },
+        "parentCommentId": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "targetId", "authorId", "content", "createdAt"]
+    },
+    "ExpertReview": {
+      "title": "Expert Review",
+      "description": "Verified expert feedback review on artwork",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "postId": { "type": "string" },
+        "expertId": { "type": "string" },
+        "expertName": { "type": "string" },
+        "expertAvatar": { "type": "string" },
+        "expertSpecialty": { "type": "string" },
+        "rating": { "type": "number" },
+        "strengths": { "type": "array" },
+        "weaknesses": { "type": "array" },
+        "suggestions": { "type": "array" },
+        "overallFeedback": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "postId", "expertId", "rating", "overallFeedback", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles collection"
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Artwork posts collection"
+    },
+    "/books/{bookId}": {
+      "schema": { "$ref": "#/entities/ArtBook" },
+      "description": "Art books collection"
+    },
+    "/books/{bookId}/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/BookPage" },
+      "description": "Pages inside art book"
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/Comment" },
+      "description": "Comments collection"
+    },
+    "/expertReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ExpertReview" },
+      "description": "Expert feedback reviews collection"
+    }
+  }
+}

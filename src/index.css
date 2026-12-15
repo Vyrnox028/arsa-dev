@@ -1,0 +1,657 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  max-width: 100vw;
+  width: 100%;
+  overflow-x: hidden;
+  color-scheme: dark;
+  font-size: calc(16px * var(--text-scale, 1));
+}
+
+@layer base {
+  :root {
+    --bg-canvas: #070b1e;
+    --bg-deep: #0d1333;
+    --bg-elevated: #121942;
+    --surface-card: #0f1538;
+    --surface-subtle: #182052;
+    --text-primary: #f7f3eb;
+    --text-secondary: #d8d2c7;
+    --text-muted: #a6a3bf;
+    --border-subtle: rgba(226, 190, 104, 0.24);
+    --border-hover: rgba(226, 190, 104, 0.56);
+    --accent-primary: #e2be68;
+    --accent-contrast: #070b1e;
+    --gold-accent: #f2d98d;
+    --status-success: #6ee7b7;
+    --status-warning: #fde047;
+    --status-danger: #fda4af;
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --radius-card: 1.125rem;
+    --radius-control: 0.75rem;
+    --shadow-card: 0 20px 46px -14px rgba(4, 6, 18, 0.88);
+    --text-scale: 1;
+    --density-pad: 1.25rem;
+    --density-gap: 1.25rem;
+
+    --lunar-bg-void: var(--bg-canvas);
+    --lunar-bg-deep: var(--bg-deep);
+    --lunar-bg-elevated: var(--bg-elevated);
+    --lunar-glass-card: var(--surface-card);
+    --lunar-text-primary: var(--text-primary);
+    --lunar-text-secondary: var(--text-secondary);
+    --lunar-text-muted: var(--text-muted);
+    --lunar-glow-blue: var(--accent-primary);
+    --lunar-glow-blue-soft: rgba(159, 180, 255, 0.16);
+    --lunar-silver-border: var(--border-subtle);
+    --lunar-silver-border-hover: var(--border-hover);
+    --lunar-gold: var(--gold-accent);
+    --lunar-gold-soft: rgba(242, 217, 141, 0.16);
+
+    --accent-pink: var(--accent-primary);
+    --accent-purple: var(--accent-primary);
+    --accent-indigo: var(--accent-primary);
+    --accent-blue: var(--accent-primary);
+    --accent-cyan: var(--accent-primary);
+    --accent-amber: var(--gold-accent);
+    --accent-emerald: var(--status-success);
+    --card-surface: var(--surface-card);
+  }
+
+  body,
+  body.moon-mode {
+    background-color: var(--bg-canvas);
+    max-width: 100vw;
+    width: 100%;
+    overflow-x: hidden;
+    position: relative;
+    background-image:
+      radial-gradient(circle at 50% -6%, color-mix(in srgb, var(--accent-primary) 16%, transparent) 0%, transparent 65%),
+      linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-deep) 55%, var(--bg-canvas) 100%);
+    background-attachment: fixed;
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+  }
+
+  #root {
+    max-width: 100vw;
+    width: 100%;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  img, video, canvas, svg, iframe {
+    max-width: 100%;
+    height: auto;
+    box-sizing: border-box;
+  }
+
+  input, textarea, select, button {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle CSS-only Low-Density Starfield Backdrop */
+.lunar-starfield-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(232, 236, 245, 0.72), transparent),
+    radial-gradient(1px 1px at 28% 42%, rgba(159, 180, 255, 0.65), transparent),
+    radial-gradient(1.8px 1.8px at 46% 12%, rgba(232, 236, 245, 0.8), transparent),
+    radial-gradient(1px 1px at 64% 34%, rgba(232, 236, 245, 0.55), transparent),
+    radial-gradient(1.5px 1.5px at 79% 21%, rgba(159, 180, 255, 0.72), transparent),
+    radial-gradient(1.2px 1.2px at 91% 48%, rgba(232, 236, 245, 0.6), transparent),
+    radial-gradient(1.5px 1.5px at 19% 76%, rgba(159, 180, 255, 0.55), transparent),
+    radial-gradient(1px 1px at 54% 68%, rgba(232, 236, 245, 0.5), transparent),
+    radial-gradient(1.5px 1.5px at 74% 84%, rgba(242, 217, 141, 0.45), transparent),
+    radial-gradient(1px 1px at 36% 88%, rgba(232, 236, 245, 0.6), transparent);
+  background-size: 620px 520px;
+  opacity: 0.72;
+  animation: lunarStarfieldTwinkle 9s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease;
+}
+
+body.lunar-hide-stars .lunar-starfield-layer {
+  opacity: 0 !important;
+  animation: none !important;
+}
+
+.lunar-moon-backdrop-glow {
+  position: fixed;
+  top: -140px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(820px, 110vw);
+  height: 460px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(159, 180, 255, 0.16) 0%,
+    rgba(159, 180, 255, 0.06) 42%,
+    transparent 74%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes lunarStarfieldTwinkle {
+  0% {
+    opacity: 0.54;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+
+.font-display,
+.lunar-heading {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+/* Aesthetic ARSA Logo Gradient */
+.arsa-logo-gradient {
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 55%, var(--gold-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Primary Theme Action Button */
+.arsa-rainbow-btn {
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-weight: 800;
+  border-radius: var(--radius-control);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 18px -2px color-mix(in srgb, var(--accent-primary) 35%, transparent);
+}
+
+.arsa-rainbow-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+}
+
+.arsa-rainbow-btn:active {
+  transform: scale(0.96);
+}
+
+/* Tactile Interactive Element Class with Fluid Liquid Scaling */
+.tactile-btn {
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.34, 1.65, 0.64, 1),
+              background-color 0.18s ease,
+              box-shadow 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.18s ease,
+              filter 0.15s ease;
+  user-select: none;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+.tactile-btn:hover {
+  transform: translateY(-1.5px) scale(1.015);
+  filter: brightness(1.04);
+}
+
+.tactile-btn:active,
+.tactile-btn.tactile-squish-active {
+  transform: scale(0.93, 0.95) translateY(1px);
+  filter: brightness(0.96) contrast(1.04);
+  transition: transform 0.08s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+@keyframes liquidSquish {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(0.92, 0.94) translateY(1.5px);
+  }
+  65% {
+    transform: scale(1.025, 1.015) translateY(-0.5px);
+  }
+  85% {
+    transform: scale(0.99, 0.995);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+  }
+}
+
+.tactile-squish-pulse {
+  animation: liquidSquish 0.28s cubic-bezier(0.34, 1.65, 0.64, 1) forwards;
+}
+
+/* Theme-Aware Surface Cards */
+.arsa-card,
+.moon-mode .arsa-card,
+.lunar-card {
+  background-color: var(--surface-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.arsa-card:hover,
+.lunar-card:hover {
+  border-color: var(--border-hover);
+}
+
+/* Banner & Featured Panel Surface */
+.lunar-crater-surface {
+  background-color: var(--bg-elevated);
+  background-image:
+    radial-gradient(circle at 88% 22%, color-mix(in srgb, var(--accent-primary) 14%, transparent) 0%, transparent 45%),
+    radial-gradient(circle at 18% 82%, color-mix(in srgb, var(--gold-accent) 10%, transparent) 0%, transparent 42%);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+}
+
+/* Shimmer Glow Border Effect */
+.shimmer-card {
+  position: relative;
+}
+.shimmer-card::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--border-subtle), var(--accent-primary), var(--gold-accent));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.arsa-input,
+.moon-mode .arsa-input {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.arsa-input::placeholder {
+  color: var(--text-muted);
+}
+
+.arsa-input:focus,
+.moon-mode .arsa-input:focus {
+  border-color: var(--accent-primary);
+  background: var(--bg-elevated);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 24%, transparent);
+  outline: none;
+}
+
+/* Sound Wave Pulse for Audio Toggle */
+@keyframes soundWave {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.sound-bar-1 { animation: soundWave 0.8s ease-in-out infinite; }
+.sound-bar-2 { animation: soundWave 0.8s ease-in-out 0.2s infinite; }
+.sound-bar-3 { animation: soundWave 0.8s ease-in-out 0.4s infinite; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb,
+.moon-mode ::-webkit-scrollbar-thumb {
+  background: rgba(159, 180, 255, 0.24);
+  border-radius: 9999px;
+  border: 1px solid rgba(232, 236, 245, 0.08);
+}
+::-webkit-scrollbar-thumb:hover,
+.moon-mode ::-webkit-scrollbar-thumb:hover {
+  background: rgba(159, 180, 255, 0.42);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(0.5deg); }
+}
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.4); }
+  75% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.animate-heart-pop {
+  animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes coinSparkle {
+  0% { transform: scale(0.8) rotate(-10deg); opacity: 0; }
+  50% { transform: scale(1.15) rotate(5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.animate-coin-sparkle {
+  animation: coinSparkle 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes scaleUp {
+  0% { transform: scale(0.96); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-scaleUp {
+  animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(4px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.animate-fadeIn {
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==========================================================================
+   Celestial Moon Theme & Lunar Glow Animations
+   ========================================================================== */
+
+@keyframes moonGlowPulse {
+  0%, 100% {
+    box-shadow: 0 0 18px rgba(159, 180, 255, 0.16), 0 0 42px rgba(159, 180, 255, 0.08);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(159, 180, 255, 0.28), 0 0 60px rgba(159, 180, 255, 0.14);
+  }
+}
+
+.lunar-moon-glow {
+  animation: moonGlowPulse 5s ease-in-out infinite;
+}
+
+@keyframes lunarFinalMinutePulse {
+  0%, 100% {
+    box-shadow: 0 0 14px rgba(159, 180, 255, 0.28), 0 0 28px rgba(242, 217, 141, 0.22);
+    border-color: rgba(242, 217, 141, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 28px rgba(159, 180, 255, 0.5), 0 0 46px rgba(242, 217, 141, 0.42);
+    border-color: rgba(242, 217, 141, 0.8);
+  }
+}
+
+.lunar-final-minute-glow {
+  animation: lunarFinalMinutePulse 2.2s ease-in-out infinite;
+}
+
+@keyframes starlightTwinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 0.95; transform: scale(1.1); }
+}
+
+.animate-twinkle {
+  animation: starlightTwinkle 4s ease-in-out infinite;
+}
+
+.animate-twinkle-delayed {
+  animation: starlightTwinkle 4s ease-in-out 2s infinite;
+}
+
+@keyframes lunarFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(1deg); }
+}
+
+.animate-lunar-float {
+  animation: lunarFloat 6s ease-in-out infinite;
+}
+
+/* Moonrise Active Claim Button vs Dimmed Eclipsed Claimed State */
+.lunar-moonrise-btn {
+  background: linear-gradient(135deg, #f2d98d 0%, #e8ecf5 48%, #9fb4ff 100%);
+  color: #05070f;
+  font-weight: 800;
+  border: 1px solid rgba(242, 217, 141, 0.7);
+  box-shadow:
+    0 6px 24px -2px rgba(242, 217, 141, 0.36),
+    0 0 28px rgba(159, 180, 255, 0.32);
+  transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lunar-moonrise-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 10px 30px -2px rgba(242, 217, 141, 0.5),
+    0 0 36px rgba(159, 180, 255, 0.44);
+}
+
+.lunar-moonrise-btn:active {
+  transform: scale(0.96);
+}
+
+.lunar-eclipsed-btn {
+  background: rgba(11, 16, 32, 0.72);
+  color: #9fb4ff;
+  border: 1px solid rgba(159, 180, 255, 0.22);
+  box-shadow: inset 0 2px 10px rgba(5, 7, 15, 0.7);
+  opacity: 0.88;
+}
+
+/* Primary Accent Button */
+.lunar-silver-btn {
+  background: var(--accent-primary);
+  color: var(--accent-contrast);
+  font-weight: 800;
+  border-radius: var(--radius-control);
+  box-shadow: 0 4px 18px -1px color-mix(in srgb, var(--accent-primary) 34%, transparent);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.lunar-silver-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1.5px);
+}
+
+.lunar-silver-btn:active {
+  transform: scale(0.96);
+}
+
+/* Moon Crest Border */
+.lunar-border {
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+
+/* Moon Phase Badge */
+.moon-badge {
+  background: color-mix(in srgb, var(--accent-primary) 16%, var(--surface-subtle));
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+/* Hide stars cleanly in Light theme (Ivory Gallery) */
+html:not(.dark) .lunar-starfield-layer,
+html:not(.dark) .lunar-moon-backdrop-glow {
+  opacity: 0 !important;
+}
+
+/* Compact vs Comfortable Density Controls */
+html[data-density="compact"] .arsa-card {
+  padding: 0.85rem;
+}
+
+/* Respect Reduced Motion both from OS and User Preference */
+html[data-reduce-motion="true"] *,
+html[data-reduce-motion="true"] *::before,
+html[data-reduce-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lunar-starfield-layer,
+  .lunar-moon-glow,
+  .lunar-final-minute-glow,
+  .animate-twinkle,
+  .animate-twinkle-delayed,
+  .animate-lunar-float,
+  .animate-float-slow,
+  .star-glow-effect,
+  .animate-arsa-aura,
+  body,
+  .arsa-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Arsa Signature Shooting Star & Celestial Splash Animations
+   ========================================================================== */
+
+@keyframes arsaShootingStarDesktop {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-38deg) scaleX(0.2);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(-70px, 55px, 0) rotate(-38deg) scaleX(1);
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(-380px, 297px, 0) rotate(-38deg) scaleX(1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(-580px, 453px, 0) rotate(-38deg) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+@keyframes arsaShootingStarMobile {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-38deg) scaleX(0.2);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(-45px, 35px, 0) rotate(-38deg) scaleX(1);
+    opacity: 1;
+  }
+  65% {
+    transform: translate3d(-240px, 187px, 0) rotate(-38deg) scaleX(1);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(-380px, 296px, 0) rotate(-38deg) scaleX(0.35);
+    opacity: 0;
+  }
+}
+
+.animate-shooting-star-desktop {
+  animation: arsaShootingStarDesktop 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+  will-change: transform, opacity;
+}
+
+.animate-shooting-star-mobile {
+  animation: arsaShootingStarMobile 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.22s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes arsaStarGlow {
+  0%, 100% {
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.7)) drop-shadow(0 0 24px rgba(192, 132, 252, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 10px rgba(255, 255, 255, 1)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.9)) drop-shadow(0 0 35px rgba(192, 132, 252, 0.7));
+  }
+}
+
+.star-glow-effect {
+  animation: arsaStarGlow 1.2s ease-in-out infinite;
+}
+
+@keyframes arsaLogoEntrance {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-arsa-logo {
+  animation: arsaLogoEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes arsaSubtitleEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-arsa-subtitle {
+  animation: arsaSubtitleEntrance 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes arsaAuraPulse {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.04);
+  }
+}
+
+.animate-arsa-aura {
+  animation: arsaAuraPulse 3s ease-in-out infinite;
+}
+

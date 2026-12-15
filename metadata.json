@@ -1,0 +1,6 @@
+{
+  "name": "Arsa — Realm of Sharing Art",
+  "description": "A celestial moonlit creative sanctuary with Artemis AI vision analysis, Critique Rooms, Artist Levels & XP, and a secure Role-Based Access Control (RBAC) Admin & Staff Management System with moderation queues, marketplace verification, 2FA, and audit logging.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
